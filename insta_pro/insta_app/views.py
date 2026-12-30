@@ -6,7 +6,7 @@ from rest_framework.decorators import api_view
 from .serilizer import Userserilizer,Postseriliazer,profiledisplaySerializer
 from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth import authenticate
-from rest_framework.views import APIView 
+from rest_framework.views import APIView
 from rest_framework.authtoken.models import Token
 from .models import CustomUser
 from .serilizer import postdisplaySerializer,PostViewSerializer
@@ -24,7 +24,7 @@ from rest_framework import generics
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register_user(request):
-    
+
     if request.method == 'POST':
         email=request.data.get('email')
         if CustomUser.objects.filter(email=email).exists():
@@ -32,7 +32,7 @@ def register_user(request):
 
         serializer = Userserilizer(data=request.data)
         if serializer.is_valid():
-            serializer.save() 
+            serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -41,7 +41,7 @@ def register_user(request):
 def create_post(request):
     serializer=Postseriliazer(data=request.data ,  context={'request': request})
     if serializer.is_valid():
-        serializer.save()   
+        serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -49,12 +49,9 @@ class Customlogin_view(APIView):
     permission_classes=[AllowAny]
     def post(self,request,*args, **kwargs):
         email=request.data.get('email')
-        username=request.data.get('username')
         password=request.data.get('password')
-        print(username,password)
 
         user=authenticate(request , email=email , password=password)
-        print(user)
 
         if user:
             token, created = Token.objects.get_or_create(user=user)
@@ -77,7 +74,7 @@ def profile_view(request):
         "profile_picture": profile_photo_url,
         "bio":user.bio
     })
-   
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def my_post(request):
@@ -93,7 +90,7 @@ def update_bio(request):
 
     if new_bio is None:
         return Response({"error":"bio is required"},status=status.HTTP_400_BAD_REQUEST)
-    
+
     user.bio=new_bio
     user.save()
 
@@ -109,7 +106,6 @@ def update_username(request):
 
     if not new_username:
         return Response({'error': 'Username is required'}, status=status.HTTP_400_BAD_REQUEST)
-
 
     if User.objects.filter(username=new_username).exclude(pk=user.pk).exists():
         return Response({'error': 'Username already taken'}, status=status.HTTP_400_BAD_REQUEST)
@@ -141,8 +137,8 @@ def delete_post(request, post_id):
         post.delete()
         return Response({'message': 'Post deleted successfully'})
     except Post.DoesNotExist:
-        return Response({'error': 'Post not found or not owned by user'}, status=404)     
-    
+        return Response({'error': 'Post not found or not owned by user'}, status=404)
+
 class Follow_View(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -166,32 +162,30 @@ class Follow_View(APIView):
             follow.delete()
             return Response({'status': 'unfollowed', 'message': f'You have unfollowed {target_user.username}'})
 
-
 class AllProfilesView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        users = User.objects.exclude(id=request.user.id) 
+        users = User.objects.exclude(id=request.user.id)
         serializer = profiledisplaySerializer(users, many=True, context={"request": request})
-        return Response(serializer.data)    
+        return Response(serializer.data)
 
 class FollowerListView(APIView):
     permission_classes = [IsAuthenticated]
     def get(self, request):
         followers = Follow.objects.filter(following=request.user)
         follower_names = [follow.follower.username for follow in followers]
-    
+
         return Response(follower_names)
 
 class FollowingListView(APIView):
     permission_classes=[IsAuthenticated]
-    
+
     def get(self, request):
         followings = Follow.objects.filter(follower=request.user).select_related('following')
-        following_names = [f.following.username for f in followings] 
-        print(following_names)
+        following_names = [f.following.username for f in followings]
         return Response({'following': following_names})
-    
+
 class UserProfileView(RetrieveAPIView):
     queryset = CustomUser.objects.all()
     serializer_class = profiledisplaySerializer
@@ -202,16 +196,15 @@ class UserProfileView(RetrieveAPIView):
         context = super().get_serializer_context()
         context.update({"request": self.request})
         return context
-    
-class FollowedPostsView(APIView):
-    permission_classes = [IsAuthenticated]  
 
+class FollowedPostsView(APIView):
+    permission_classes = [IsAuthenticated]
     def get(self,request):
         followed_user_ids = Follow.objects.filter(follower=request.user).values_list('following_id', flat=True)
         posts = Post.objects.filter(author__id__in=followed_user_ids).order_by('-created_at')
         serializer = PostViewSerializer(posts, many=True)
         return Response(serializer.data)
-    
+
 class LikeCreateView(generics.CreateAPIView):
     queryset = like.objects.all()
     serializer_class = LikeSerializer
@@ -227,22 +220,19 @@ class CommentCreateView(generics.CreateAPIView):
     def perform_create(self, serializer):
         user = self.request.user
         post_id = self.request.data.get('post')
-        
-        # Ensure the post exists
+
         try:
             post = Post.objects.get(id=post_id)
         except Post.DoesNotExist:
             raise NotFound(detail="Post not found.")
 
-        # Save the comment with the Post object
         serializer.save(user=user, post=post)
-        
+
 class CommentListView(generics.ListAPIView):
     permission_classes=[IsAuthenticated]
     queryset = Comment.objects.all()
     serializer_class = CommentRetrieveSerializer
 
     def get_queryset(self):
-        post_id = self.kwargs.get('post_id')  # Get the post ID from the URL
-        return Comment.objects.filter(post_id=post_id)   
-    
+        post_id = self.kwargs.get('post_id')
+        return Comment.objects.filter(post_id=post_id)
