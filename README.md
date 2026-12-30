@@ -62,7 +62,7 @@ The API is available at `http://127.0.0.1:8000/api/`.
 | GET | `other-users/` | List other users | Token |
 | GET | `followers/` | List followers | Token |
 | GET | `following/` | List followed users | Token |
-| GET | `api/user/{username}/` | View a public user profile | Public |
+| GET | `api/api/user/{username}/` | View a public user profile (the app URL currently includes an extra `api/` segment) | Public |
 | GET | `feed/` | Get posts from followed users | Token |
 | POST | `like/` | Create a like | Token |
 | POST | `comments/` | Add a comment | Token |
