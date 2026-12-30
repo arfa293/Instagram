@@ -24,14 +24,14 @@ A Django REST Framework API for a small social networking application. The proje
 
 ## Project setup
 
-Run these commands from the repository root:
+Run these commands from the repository root. The dependency file and `.env.example` are at the repository root; Django's `manage.py` is inside `insta_pro/`:
 
 ```powershell
-cd insta_pro
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env
+cd insta_pro
+Copy-Item ..\.env.example .env
 ```
 
 Open `.env` and replace `DJANGO_SECRET_KEY` with a newly generated secret before using the project beyond local development.
@@ -43,7 +43,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-The API is available at `http://127.0.0.1:8000/api/`.
+The API is available at `http://127.0.0.1:8000/api/`. The public profile endpoint is `http://127.0.0.1:8000/api/user/{username}/`.
 
 ## Main API routes
 
@@ -62,7 +62,7 @@ The API is available at `http://127.0.0.1:8000/api/`.
 | GET | `other-users/` | List other users | Token |
 | GET | `followers/` | List followers | Token |
 | GET | `following/` | List followed users | Token |
-| GET | `api/api/user/{username}/` | View a public user profile (the app URL currently includes an extra `api/` segment) | Public |
+| GET | `user/{username}/` | View a public user profile | Public |
 | GET | `feed/` | Get posts from followed users | Token |
 | POST | `like/` | Create a like | Token |
 | POST | `comments/` | Add a comment | Token |
